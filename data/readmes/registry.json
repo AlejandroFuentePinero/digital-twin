@@ -132,6 +132,13 @@
     "kb_cross_reference": "projects_ai_flagship.md",
     "link": "https://github.com/AlejandroFuentePinero/7ph-graph"
   },
+  "anz_rc_data": {
+    "path": "anz_rc_data.md",
+    "title": "ANZ RC Data: Player Ratings of the ANZ Regional Championships",
+    "summary": "Shipped community data project, the second after 7PH Graph, for the competitive Australian and New Zealand Magic: The Gathering Regional Championship scene Alejandro plays in himself (9th of 233 at the Sydney RC, October 2026, Cycle 13 in this data). A static site at anzrcdata.com over all 13 RCs (2022 to 2026), 907 players and 8,140 rated matches from Melee: Overview, Leaderboard and Player card with head-to-head comparison. Ranks by a match-level Elo rating instead of 7PH Graph's finish-based score because the RCs publish every pairing (ADR 0001); constants set by measurement; faithfulness graded against the MTG Elo Project's record as a test oracle plus a blind independent replay; resampling showed only about 5 of the top 10 stay in the top 10, recorded, and the owner ruled to show the rank alone. Free to use; source public but no licence, so not open source. Use this key for questions about rating systems, Elo, ranking uncertainty, oracle testing, or his community data work.",
+    "kb_cross_reference": "projects_ai_flagship.md",
+    "link": "https://github.com/AlejandroFuentePinero/anz-rc-data"
+  },
   "gcb_2025_physiological_stress": {
     "path": "gcb_2025_physiological_stress.md",
     "title": "GCB 2025 — Climate-Induced Physiological Stress (Ringtail Possums)",

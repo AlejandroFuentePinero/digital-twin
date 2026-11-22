@@ -83,10 +83,11 @@ Aggregate, cross-file facts for holistic queries: counts, totals, timelines, and
 | AI-JIE extraction pipeline (flagship) | 1 | 4.11/5 human eval, 33 prompt iterations, 3,892 job postings |
 | Job Intelligence Engine (flagship, live app) | 1 | Live at job-intelligence-engine.streamlit.app |
 | 7PH Graph knowledge graph (flagship, live app, open source) | 1 | Free community tool, MIT, live at 7phgraph.com; 107 events, 1,086 pilots, 4,591 decks, 4,995 cards |
+| ANZ RC Data player ratings (flagship, live app, not open source) | 1 | Free community tool, no licence, live at anzrcdata.com; 13 RCs, 907 players, 8,140 rated matches, Elo checked against the MTG Elo Project |
 | Data Science skill labs | 4 | MLB SQL, Python ML, Python OOP, Python EDA |
-| **Total distinct projects** | **18** | |
+| **Total distinct projects** | **19** | |
 
-Not counted above: MTG hobby tooling built for his playgroup and testing team (MTG Mana Calculator, Deck Optimisation Engine, MTGO Insights, Arena Insights, Archetype Tracking), and Finance Analytics, a private personal wealth analytics tool in monthly live use since September 2026. 7PH Graph is counted as a flagship.
+Not counted above: MTG hobby tooling built for his playgroup and testing team (MTG Mana Calculator, Deck Optimisation Engine, MTGO Insights, Arena Insights, Archetype Tracking), and Finance Analytics, a private personal wealth analytics tool in monthly live use since September 2026. 7PH Graph and ANZ RC Data are counted as flagships.
 
 **AI stack breadth:** OpenAI, Anthropic, HuggingFace, LangChain/LangGraph, LlamaIndex, TruLens, Arize Phoenix, ChromaDB, Neo4j/Cypher and embedded Cypher stores (knowledge graphs, Graph RAG), QLoRA, Modal, Gradio, Streamlit, Weights & Biases, instructor, Pydantic, asyncio, pytest, Playwright, GitHub Actions
 
