@@ -232,7 +232,7 @@ The players and the competitive scene of the Australian and New Zealand Magic: T
 
 **The second community data project, after 7PH Graph.** Where 7PH Graph serves a casual highlander playgroup, this serves the competitive RC scene Alejandro plays in himself: he finished 9th of 233 at the Sydney RC in October 2026, which is Cycle 13 in this data. It is free to use with no account, no ads and no cookies; the source is public on GitHub but carries no licence, so it is not open source. Ratings follow the MTG Elo Project (mtgeloproject.net), credited on every page, and corrections come back by email or Discord.
 
-**Problem:** The RC scene has results scattered across 13 Melee event pages and no single place that answers "who are the strong players here, how do they fare against each other, and what does it take to make Top 8?". And a ranking read by the people it ranks has to be faithful to the method the community already trusts, and honest about how much the data can support.
+**Problem:** The RC scene's results sit across 13 Melee event pages, and the MTG Elo Project rates these matches only as part of its wider record. Nothing told the story of this scene on its own: who its strong players are, how they fare against each other, and what it takes to make Top 8. And a ranking read by the people it ranks has to be faithful to the method the community already trusts, and honest about how much the data can support.
 
 **What it delivers:**
 - **Overview:** each RC's Winner and Runner-up, its field size and its field by experience; what record it takes to make Top 8 at each RC; the Top 8 rate by how many RCs a player has played; and the players who played every RC.

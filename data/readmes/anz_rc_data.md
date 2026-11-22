@@ -57,6 +57,6 @@ The repo carries one architecture decision record (the ranking method), a domain
 
 ## Licence and attribution
 
-No licence: the source is public on GitHub but not open source. Data comes from Melee (melee.gg), the platform the RCs are run on. Ratings follow the MTG Elo Project (mtgeloproject.net). Unofficial, and not affiliated with Melee, the ANZMTG Super Series or Wizards of the Coast.
+No licence: the source is public on GitHub but not open source. Data comes from Melee (melee.gg), the platform the RCs are run on. Ratings follow the MTG Elo Project (mtgeloproject.net).
 
 Contact for corrections or data issues: alejandrofuentepinero@gmail.com, or Discord `alejandrofp92`.
