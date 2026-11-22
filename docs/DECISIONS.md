@@ -5,6 +5,22 @@
 
 ---
 
+## Session 79 (2026-11-22): ANZ RC Data added to the knowledge base and deployed.
+
+**Status:** content-only change, deployed. Suite at **612 passing, 1 skipped**.
+
+### What changed
+
+- **New flagship entry** in `projects_ai_flagship.md` after 7PH Graph, in its shape: anz-rc-data, Elo ratings of the 13 ANZ Magic Regional Championships at anzrcdata.com. Tier Flagship | Deployed app | Community, free to use; not open source, since the repo is public with no licence. Framed as his second community data project, for the RC scene he plays in (9th of 233 at Cycle 13). It ranks by match-level Elo where 7PH Graph ranks by finish, because the RCs publish every pairing (its ADR 0001). The resampling result (about 5 of the top 10 stay in the top 10, the leader's 90% interval 1 to about 25) is stated as measured, with his ruling of 2026-11-21 to show the rank alone.
+- `INDEX.md` (flagship row, key AI projects line) and `SUMMARY.md` (new row, 19 distinct projects) updated; distilled README `data/readmes/anz_rc_data.md` registered (30 keys).
+- Facts were taken from the anz-rc-data repo (ADR 0001, `docs/measurements.md`, `docs/deploy.md`, `CONTEXT.md`, the built bundle), since the brief's fact list arrived as a placeholder. A re-read before deploy dropped two unsourced sentences: a "no single place" problem framing (the MTG Elo Project already rates these matches) and a disclaimer the site does not carry.
+
+### Verification
+
+- Re-ingest 111 chunks. "How does Alejandro rank players in his Regional Championship site?" and "Is ANZ RC Data open source?" retrieve the new section first.
+- **No canary**, by the owner's ruling for content-only changes; a run started from the brief was stopped and left 21 unjudged records (`run-20261122-034948-846232`) in the local log.
+- Space commit `5fd02876`, stage `RUNNING`, `data/readmes/anz_rc_data.md` on the Space. API smoke through `gradio_client`: the probe 12.4 s (match-level Elo, K = 36 against 40, 1,000 resamples, about 5 of 10, link to the site), the open-source question 11.6 s ("No ... not open source"), GENERIC 13.7 s, GAP 11.5 s, TECHNICAL 12.8 s, BEHAVIOURAL 11.8 s, LOGISTICAL 9.9 s.
+
 ## Session 78 (2026-11-20): Sentinel counts visitors apart from deploy checks and reads each turn's outcome from its answer (#63).
 
 **Status:** implemented test-first, both spec-review axes triaged. Suite at **606 passing, 2 skipped**. The deploy-check and test-stub split was removed the same day by the owner's ruling (see the last section), so the 60-minute rule no longer needs his check.
