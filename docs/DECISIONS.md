@@ -5,6 +5,28 @@
 
 ---
 
+## Session 80 (2026-11-28): the public Space no longer serves the private visitor logs (#66).
+
+**Status:** fixed and deployed; the Space is Protected. Suite at **614 passing, 1 skipped**.
+
+### What was wrong
+
+The control room's review of 2026-11-28 found the public Space serving `data/audits/2026-11-sentinel/`, a local copy of the private logs dataset (30 day files, about 167 visitor questions with session ids) plus the audit's working files. `scripts/deploy_to_space.py` uploaded the working tree minus a hand-kept copy of `.gitignore`, and that copy never got `data/audits/` (added to `.gitignore` in `dfae7b8`). The same drift had shipped `data/canaries/verdicts/` and `.ruff_cache/`, and the deploy only ever deleted store files, so four source and test files deleted from the repo were still on the Space.
+
+### What changed
+
+1. **The upload set comes from git** (`upload_paths`): every file git does not ignore, tracked or new, minus four deploy-only exclusions (`DEPLOY_EXCLUDE`), plus `data/preprocessed_db/`. The script no longer repeats `.gitignore`, so the two cannot drift. Tests in `tests/test_deploy_to_space.py` build a throwaway repo.
+2. **The deploy mirrors that set** with `delete_patterns=["*"]`: every Space file outside it is deleted in the same commit (`.gitattributes` is always kept by `huggingface_hub`). A file added to the Space by hand will be deleted on the next deploy.
+3. **Rollback deploys from a clean worktree.** A commit older than `59558bb` runs the old script, and one older than `dfae7b8` does not ignore `data/audits/` at all, so rolling back in this checkout would have uploaded the logs again.
+4. **History squashed, then the Space made Protected.** `super_squash_history` left one commit, but old commits still served the audit files by hash (HEAD requests, redirects followed: 200, 27436 bytes at `5fd02876`), and this file cites those hashes. Deleting and recreating the Space was the alternative; the owner chose Protected visibility (PRO plan): the app stays public, the repo answers 401 to anyone not signed in, at every revision.
+
+### Verification
+
+- Anonymous: an audit file at `5fd02876`, `9c50d097`, the full hash and `main` gives 401, as do the Space page, its API, the tree API at the old hash and the git `info/refs` endpoint; `alejandrofupi-digital-twin.hf.space` gives 200. (An earlier `git ls-remote` that listed refs had used the keychain's HF login, so it proved nothing.)
+- Smoke through `gradio_client` without a token: GENERIC answered in 15.7 s. The record reached `logs/2026-11-28.jsonl` at the 02:15 UTC flush (schema v5, `answered`); Sentinel on production read 183 records, newest the smoke turn, writer `last_error` none, buffer empty.
+- Control room refresh: the twin shows no flag but #66 itself. It reads the Space and the dataset with the signed-in token, so Protected changes nothing for it.
+- Not fixable from here: anyone who fetched the files during the exposure (from the 2026-11-20 deploy to 2026-11-28) still has them. Nothing records whether anyone did.
+
 ## Session 79 (2026-11-22): ANZ RC Data added to the knowledge base and deployed.
 
 **Status:** content-only change, deployed. Suite at **612 passing, 1 skipped**.
