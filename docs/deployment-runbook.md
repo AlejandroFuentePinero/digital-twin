@@ -68,7 +68,7 @@ The Space and the dataset both live under the `Alejandrofupi` namespace.
 
 ## Deploy
 
-Deploys go through `scripts/deploy_to_space.py` (the HuggingFace Hub Python API), **not** `git push`. The Space's git remote rejects any blob >10 MB across the entire history unless tracked via LFS, and this repo's history carries a few historical large files (regenerated `eval/results/comparison.png` from Sessions 24/27, an early-Session `data/raw_me/*.pdf` since gitignored). Migrating GitHub to LFS is heavier than the Space deserves; `upload_folder` negotiates LFS transparently per file and rebuilds the Space's git history as a single commit per deploy.
+Deploys go through `scripts/deploy_to_space.py` (the HuggingFace Hub Python API), **not** `git push`. The Space's git remote rejects any blob >10 MB across the entire history unless tracked via LFS, and this repo's history carries a few historical large files (regenerated `eval/results/comparison.png` from Sessions 24/27, an early-Session `data/raw_me/*.pdf` since gitignored). Migrating GitHub to LFS is heavier than the Space deserves; `upload_folder` negotiates LFS transparently per file and adds one commit per deploy to the Space's history; every past revision stays downloadable, so a file that ever reached the Space is only gone once the history is squashed (#66).
 
 ```bash
 # 1. Re-ingest if the KB changed since last deploy. data/preprocessed_db/ is
@@ -77,12 +77,12 @@ Deploys go through `scripts/deploy_to_space.py` (the HuggingFace Hub Python API)
 uv run python src/ingest.py
 
 # 2. Upload the working tree to the Space. Reads HF_TOKEN from .env.
-#    IGNORE_PATTERNS in the script mirrors .gitignore + skips internal-only docs.
-#    data/preprocessed_db/ is uploaded with the rest (the Space's git log confirms
-#    it on every deploy so far) and the script passes
-#    delete_patterns=["data/preprocessed_db/*"] so store files the Space has but
-#    the working tree lacks are removed in the same commit (#58). The script
-#    refuses to run if data/preprocessed_db/chroma.sqlite3 is missing locally.
+#    The upload set is every file git does not ignore (tracked or new), minus
+#    the few deploy-only exclusions in DEPLOY_EXCLUDE, plus data/preprocessed_db/
+#    (#66: the old hand-kept copy of .gitignore drifted and shipped data/audits/).
+#    The script passes delete_patterns=["*"], so every Space file outside that
+#    set is removed in the same commit (#58, #66). It refuses to run if
+#    data/preprocessed_db/chroma.sqlite3 is missing locally.
 uv run python scripts/deploy_to_space.py
 ```
 
@@ -150,13 +150,15 @@ uv run python eval/run_eval.py --notes "Run against deployed Space via in-proces
 
 ## Rollback
 
-The Space's git history is a series of deploy snapshots written by the Hub API. The cleanest rollback is to re-deploy the previous good local state:
+The Space's git history is a series of deploy snapshots written by the Hub API. The cleanest rollback is to re-deploy the previous good local state from a clean worktree, never from this checkout (#66). A commit older than the fix runs the old deploy script, and one older than `dfae7b8` does not ignore `data/audits/` either, so a plain `git checkout <good-sha>` here would upload the private visitor logs again. A fresh worktree holds only tracked files, whatever script version runs:
 
 ```bash
-# Check out the GitHub commit that was on main at the time of the last good deploy.
-git checkout <good-sha>
-uv run python scripts/deploy_to_space.py  # +DB upload step from above
-git checkout main
+# <good-sha>: the GitHub commit that was on main at the time of the last good deploy.
+git worktree add ../twin-rollback <good-sha>
+cp .env ../twin-rollback/.env
+cp -R data/preprocessed_db ../twin-rollback/data/   # or re-ingest there if the KB differed
+(cd ../twin-rollback && uv run python scripts/deploy_to_space.py "Rollback to <good-sha>")
+git worktree remove --force ../twin-rollback
 ```
 
 The HF Spaces UI also exposes a "factory rebuild" button on the Space page (Settings → Factory rebuild) which clears the build cache without a code change — use this when the symptom is "build cache is wedged" rather than "the latest commit is broken."

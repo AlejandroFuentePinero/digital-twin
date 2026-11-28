@@ -9,8 +9,8 @@ or rewrite history. Both are heavier than the Space deserves.
 
 ``upload_folder`` uploads a snapshot of the working tree directly via the
 Hub API — LFS is negotiated transparently for files crossing the size
-threshold, and the Space's git history is rebuilt as a single commit per
-upload. The GitHub repo stays untouched.
+threshold, and each upload adds one commit to the Space's history (past
+revisions stay downloadable). The GitHub repo stays untouched.
 
 Run from repo root:
 
@@ -22,7 +22,9 @@ Reads ``HF_TOKEN`` from ``.env`` (write scope on the Space).
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -32,41 +34,33 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SPACE_ID = "Alejandrofupi/digital-twin"
 DB_DIR = "data/preprocessed_db"
 
-# Files / directories NOT to upload. Mirrors .gitignore plus the Space's
-# operational shape: no .env (secrets live in Space config), no virtualenv,
-# no test caches, no IDE state, no internal-only docs, no per-session
-# research drafts. The ChromaDB at ``data/preprocessed_db/`` IS uploaded
-# (gitignored on GitHub for size reasons; the Space needs it at runtime).
-IGNORE_PATTERNS = [
-    ".git/**",
-    ".venv/**",
-    ".vscode/**",
-    ".idea/**",
-    ".claude/**",
-    ".pytest_cache/**",
-    ".DS_Store",
-    "**/.DS_Store",
-    "**/__pycache__/**",
-    "**/*.pyc",
-    ".module_health_report.json",
+# Tracked files the Space does not need. Everything .gitignore ignores is
+# already left out by ``upload_paths``, so this list holds only deploy-only
+# exclusions and never repeats .gitignore (#66: a hand-kept copy drifted and
+# shipped the private visitor logs under ``data/audits/``).
+DEPLOY_EXCLUDE = [
     "uv.lock",
-    "data/logs/**",
-    "data/raw_me/**",
-    "docs/audits/**",
-    "docs/agents/**",
-    "docs/RELEASE_CHECKLIST.md",
-    "docs/HUMAN_EVAL_QUESTIONS.md",
-    "docs/PLAN.md",
-    "docs/ARCHITECTURE.md",
-    "docs/MAP.html",
-    "course_skills.md",
-    "course-notebooks/**",
-    "example/**",
-    ".env",
     ".env.example",
     "scripts/deploy_to_space.py",
     "scripts/verify_slice_b*.py",
 ]
+
+
+def upload_paths(root: Path) -> list[str]:
+    """Files git does not ignore (tracked or new) minus DEPLOY_EXCLUDE, plus the
+    runtime ChromaDB at ``data/preprocessed_db/`` (gitignored for size, needed
+    by the Space)."""
+    listed = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        cwd=root, capture_output=True, text=True, check=True,
+    ).stdout.split("\0")
+    paths = [
+        p for p in listed
+        if p and (root / p).is_file() and not any(fnmatch(p, pat) for pat in DEPLOY_EXCLUDE)
+    ]
+    db = root / DB_DIR
+    paths += sorted(f.relative_to(root).as_posix() for f in db.rglob("*") if f.is_file())
+    return paths
 
 
 def main() -> int:
@@ -88,12 +82,12 @@ def main() -> int:
         folder_path=str(REPO_ROOT),
         repo_id=SPACE_ID,
         repo_type="space",
-        ignore_patterns=IGNORE_PATTERNS,
-        # Drop store files the Space has that the working tree no longer does.
-        # ingest.py recreates the collection under a new segment UUID, so without
-        # this every deploy leaves the previous HNSW directory behind (#58).
-        # Files present locally are uploaded, not deleted.
-        delete_patterns=[f"{DB_DIR}/*"],
+        allow_patterns=upload_paths(REPO_ROOT),
+        # Make the Space match the upload set: drop every Space file not in it
+        # (a stale HNSW segment after a re-ingest, #58; a file deleted or newly
+        # gitignored here, #66). Uploaded files are not deleted, and
+        # huggingface_hub always keeps .gitattributes.
+        delete_patterns=["*"],
         commit_message=" ".join(sys.argv[1:]) or "Deploy: sync working tree",
     )
     print(f"Done. Watch the build at https://huggingface.co/spaces/{SPACE_ID}")
