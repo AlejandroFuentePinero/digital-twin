@@ -387,6 +387,18 @@ These are not "readme content" failures — the content is correct and accessibl
 
 ---
 
+### O12: The visitor logs leaked to the Space stay on the Hub, hidden only by the Space's Protected setting
+
+**Status:** Observed (2026-11-28, [#66](https://github.com/AlejandroFuentePinero/digital-twin/issues/66)). The cause is fixed; the leaked copy is contained, not removed.
+
+From the 2026-11-20 deploy to 2026-11-28 the public Space served a copy of the private visitor logs under `data/audits/`. The deploy now uploads only what git does not ignore plus the vector store, and deletes everything else on the Space. The history squash did not remove the old commit: signed in, `resolve/5fd02876c8362eb4c557f5c45250172b27192dad/data/audits/...` still returns 200. Signed out, every route (page, API, files at any revision, git endpoint) returns 401, because the Space is Protected.
+
+**Owner's decision (2026-11-28):** keep the Space Protected rather than delete and recreate it. Almost all traffic is his own testing, and real visitors left 1 to 5 messages, so the copy holds little; the cost of recreating (secrets and settings re-entered) is not worth it.
+
+**Trip-wire:** the Space's visibility changes from Protected (made Public, or the PRO plan lapses). Before either, delete and recreate the Space, then confirm the full hash above returns 404 signed in.
+
+---
+
 ## Resolved
 
 ### R2 — Citation scope-creep in temporal/publication answers (v4 → v5)
