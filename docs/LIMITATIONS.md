@@ -715,6 +715,8 @@ Plain completions never touch that path. So the classifier, the guardrail and th
 
 **Fix shipped (#59):** every top-level line in `requirements.txt` pinned to its `uv.lock` version. Verified on Python 3.13 (the Space's interpreter) with the Space's own extras added: GENERIC and TECHNICAL questions answer first attempt. Bumping a dependency now means `uv lock` and copying the version across; the file header says so.
 
+**Python pinned too (#68, 2026-12-22):** 3.13 in `.python-version` (local and CI) and in the README header's `python_version` (the Space, from its next deploy). Change both together. An unpinned interpreter broke CI when GitHub's runner moved to 3.14, where `pydantic-core` 2.33.2 has no wheel.
+
 **Residual risk:** the Space build still adds `gradio[oauth,mcp]`, `uvicorn`, `websockets` and `spaces` on top of the pinned file, and `pip` resolves their transitives at build time. A conflict between those and the pinned set would surface as a build failure, which the runbook's verify step catches. The pins also freeze the set that #55 has to move in January; that migration bumps `litellm` and `openai` together and re-verifies this path.
 
 **Trip-wires (any one triggers action):**

@@ -5,6 +5,15 @@
 
 ---
 
+## Session 81 (2026-12-22): Python pinned to 3.13 everywhere; CI runs again (#68).
+
+**Status:** CI green on `main`; the Space's pin takes effect at its next deploy. Suite at **614 passing, 1 skipped** locally, 613 and 2 in CI (one test needs the local interaction log).
+
+- **Cause:** GitHub moved `ubuntu-latest` from 24.04 (Python 3.12) to 26.04 (3.14). Nothing pinned the version, so `uv sync` took 3.14, where `pydantic-core` 2.33.2 has no wheel and cannot build. Every CI run from 2026-11-20 to 2026-12-22 failed before any test ran.
+- **Why 3.13:** local was on 3.12 and the Space on 3.13 (its build log reads `FROM python:3.13`). The pin follows production.
+- **What changed:** `.python-version` replaces `python-version.txt`, which uv never read (PR #69). The README header now sets `python_version: "3.13"`, so Hugging Face cannot move the Space's interpreter on a rebuild.
+- **Not deployed:** the header names the version the Space already runs, so it can wait for the next batched deploy.
+
 ## Session 80 (2026-11-28): the public Space no longer serves the private visitor logs (#66).
 
 **Status:** fixed and deployed; the Space is Protected. Suite at **614 passing, 1 skipped**.

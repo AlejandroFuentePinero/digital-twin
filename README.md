@@ -2,6 +2,7 @@
 title: Digital Twin
 sdk: gradio
 sdk_version: 5.49.1
+python_version: "3.13"
 app_file: src/app.py
 pinned: false
 short_description: Conversational agent representing Alejandro de la Fuente
