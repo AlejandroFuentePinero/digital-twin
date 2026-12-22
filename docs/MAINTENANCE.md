@@ -10,10 +10,6 @@ This file is the entry point when re-engaging. Read this before opening any othe
 
 ### Monthly
 
-- [ ] **Run the canary.** It judges itself and prints the pass count. Read every failing question's three answers (Sentinel Canary tab: pick the question): a real regression gets a ticket; a stale or wrong `expected_behaviour` gets fixed in `data/canaries/corpus.json` and the run re-judged with `--judge-run <run_id>`.
-  ```bash
-  uv run python src/canary_runner.py --replicates 3
-  ```
 - [ ] **Open Sentinel against production logs.** Review:
   - **Summary** (top of every tab): the newest turn's age, the log writer's last flush with no error, any flags, and no red notes (unreadable log lines, failed cache refresh). A red "Log read failed" page means the read did not complete: fix the cause and run it again.
   - **Failures tab**: scan recent refused and deflected turns; spot any patterns (same question shape recurring, contact-form ask going unsubmitted).
@@ -26,6 +22,10 @@ This file is the entry point when re-engaging. Read this before opening any othe
 
 ### Quarterly
 
+- [ ] **Run the canary.** Quarterly since 2026-12-22: at today's traffic a monthly run does not earn its cost. It judges itself and prints the pass count. Read every failing question's three answers (Sentinel Canary tab: pick the question): a real regression gets a ticket; a stale or wrong `expected_behaviour` gets fixed in `data/canaries/corpus.json` and the run re-judged with `--judge-run <run_id>`.
+  ```bash
+  uv run python src/canary_runner.py --replicates 3
+  ```
 - [ ] **Run the full eval** (retrieval + answer) against the current pipeline. Compare to v4 baseline (MRR 0.866, accuracy 4.56). Major regression → investigate. The `run_id` is auto-derived (`v<N>_<YYYY-MM-DD>`); pass `--notes` to record the trigger.
   ```bash
   uv run python eval/run_eval.py --notes "Quarterly maintenance run"
