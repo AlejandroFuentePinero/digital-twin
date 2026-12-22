@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Environment
 
-Python 3.12, managed with `uv`. All commands use `uv run` — no venv activation needed.
+Python 3.13 (pinned in `.python-version`, the version the Space runs), managed with `uv`. All commands use `uv run` — no venv activation needed.
 
 ```bash
 uv sync                  # install/update dependencies
